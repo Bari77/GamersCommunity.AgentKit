@@ -81,7 +81,7 @@ Business spans and operation metrics go through `GamersTelemetry` (`GamersCommun
 
 - Scrutor registers `IBusService` implementations **except** those marked **`[BusInternal]`** (catalog / seed / FK-only helpers that must never become Gateway resources).
 - Every other scannable CRUD/action service must have a matching Gateway route, **or** stay deliberately bus-only and be documented (e.g. Gateway `docs/ROUTING.md`).
-- Keep each game’s `contracts/federation.contract.json` aligned with the Gateway microservice block for that game.
+- Each game describes itself in its consumer’s `game.json` and announces it at runtime (Core `docs/GAME_REGISTRATION.md`). Platform, Gateway and DevKit must never name a game.
 - Do **not** register a `template` microservice on the main production Gateway (Template uses DevGateway).
 
 ### 4.4 Database: migrations
@@ -259,7 +259,7 @@ When proposing or writing code, an agent (or human) must:
 ### Definition of done (typical feature)
 
 - [ ] Gateway route (Public/Private) updated if a new bus action is exposed over HTTP  
-- [ ] `federation.contract.json` updated when remotes call a new resource/action  
+- [ ] the game’s `game.json` updated when remotes call a new resource/action  
 - [ ] Template updated if the change is a game pillar  
 - [ ] Core/DevKit used if the change is generic; published version bumped in consumers  
 - [ ] Seeds via classes; migrations via `Add-Migration.ps1` only  
