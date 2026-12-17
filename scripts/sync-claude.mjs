@@ -122,7 +122,8 @@ function cursorToClaude(text) {
         m[1].split("\n").map((l) => l.match(/^(\w+):\s*(.*)$/)).filter(Boolean).map((x) => [x[1], x[2].trim()]),
     );
     const body = text.slice(m[0].length);
-    const globs = (fm.globs ?? "").split(",").map((g) => g.trim()).filter(Boolean);
+    // Cursor separates globs with commas; commas inside {a,b} belong to the glob.
+    const globs = (fm.globs ?? "").split(/,(?![^{]*\})/).map((g) => g.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
     if (fm.alwaysApply === "true" || globs.length === 0) return body.replace(/^\n+/, "");
     return `---\npaths:\n${globs.map((g) => `  - "${g}"`).join("\n")}\n---\n\n${body.replace(/^\n+/, "")}`;
 }
