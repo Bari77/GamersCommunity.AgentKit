@@ -1,6 +1,6 @@
 # Agent guidelines — shared base (AgentKit)
 
-English. Product repos keep a **thin** root `AGENTS.md` that points here and may add `AGENTS.override.md`.
+English. Claude Code loads these rules from `.claude/rules/agentkit/` (synced from `claude/rules/`); hard rules are enforced by `claude/hooks/guard.mjs`. Product repos keep a **thin** root `AGENTS.md` that points here and may add `AGENTS.override.md`.
 
 ## Always
 
@@ -15,7 +15,7 @@ English. Product repos keep a **thin** root `AGENTS.md` that points here and may
 - **Seeds** → class-based under `Seed/`; framework in **Core**.
 - **Front** → Nebular; English `$localize` / `i18n`; **published** `@bari77/*` only (lockstep versions); no `postinstall` package hacks; workspace grids on player/guild/team sheets.
 - **SemVer (DevKit / Core)** → patch = fix only; minor = additive rétrocompatible; major = breaking. Lockstep tag follows the most severe change. See ENGINEERING_STANDARDS §5.3.
-- **Cross-game UX** → same player job = same interaction model across LoL / WoW / Template (search the sibling before inventing; Nebular/`@bari77/*` already used on that surface wins; port twin UX in the same change set). See `cursor/rules/cross-game-ux-consistency.mdc`.
+- **Cross-game UX** → same player job = same interaction model across LoL / WoW / Template (search the sibling before inventing; Nebular/`@bari77/*` already used on that surface wins; port twin UX in the same change set). See `claude/rules/agentkit-cross-game-ux.md`.
 - **Shared code** → Core (generic .NET) or DevKit (generic Angular). Game pillars → also update **Games.Template**.
 - **Federation** → `provideGameRemoteKernel` on remote `app.config` **and** exported route `providers`; no `providedIn: "root"` for kernel-dependent services.
 - **Authorization** → Platform Nebular ACL = shell only (`accessControlGlobal`); game remotes own ranks/capabilities; never add per-game security matrices into Platform. See ENGINEERING_STANDARDS §5.7.
