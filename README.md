@@ -15,6 +15,8 @@ Consumed as a **Git submodule** at `AgentKit/` in each product repo. Optional pe
 | `claude/hooks/` | Claude Code hooks (`guard.mjs`, `session-start.mjs`), synced to `.claude/hooks/agentkit/` |
 | `claude/settings.json` | Hook entries merged into each repo's `.claude/settings.json` |
 | `scripts/sync-claude.mjs` | Sync the Claude Code setup into the host repo (`Sync-ClaudeConfig.ps1` wraps it) |
+| `scripts/agentkit-update.mjs`, `githooks/` | Move the submodule to the latest release and re-sync, run by git hooks after `git pull` |
+| `VERSION`, `CHANGELOG.md` | Release version and notes (tag `vX.Y.Z` made by `.github/workflows/release.yml`) |
 | `lint/`, `scripts/Sync-Lint.ps1` | Shared lint baseline |
 | `templates/` | Skeletons for thin root `AGENTS.md` / overrides / feature specs |
 
@@ -27,17 +29,21 @@ git submodule update --init --recursive
 node AgentKit/scripts/sync-claude.mjs     # or ./AgentKit/scripts/Sync-ClaudeConfig.ps1
 ```
 
-Replace the fat root `AGENTS.md` with the thin template in `templates/AGENTS.repo.md`. Commit everything the sync writes: the synced copies are what Claude Code reads, so they work even where the submodule is not checked out (cloud sessions, plain clones).
+Replace the fat root `AGENTS.md` with the thin template in `templates/AGENTS.repo.md`. Commit everything the sync writes (`AgentKit .claude .githooks CLAUDE.md .gitignore`): the synced copies are what Claude Code reads, so they work even where the submodule is not checked out (cloud sessions, plain clones).
 
-## Update after an AgentKit change
+## Versions and automatic updates
 
-```powershell
-git submodule update --remote AgentKit
-node AgentKit/scripts/sync-claude.mjs
-git add AgentKit .claude CLAUDE.md .gitignore
-```
+AgentKit is versioned (`VERSION`, `CHANGELOG.md`). Pushing a `VERSION` bump to `main` makes the release workflow tag `vX.Y.Z` and publish the GitHub release from the changelog section; CI refuses a `VERSION` with no changelog entry.
 
-`node AgentKit/scripts/sync-claude.mjs --check` exits 1 when a repo is out of step (usable in CI).
+Product repos follow releases on their own:
+
+- The sync installs `.githooks/post-merge`, `post-rewrite` and `post-checkout`, and sets `git config core.hooksPath .githooks` in the clone (the Claude Code session-start hook sets it too). Run `node AgentKit/scripts/agentkit-update.mjs` once in an existing clone to get there.
+- After every `git pull` (merge or rebase), `agentkit-update.mjs` checks out the submodule if it is empty, follows the pinned commit when the pull moved it, moves to the **newest release of the same major version**, prints the new changelog entries and re-runs the sync. A branch checkout only follows the pinned commit (no network).
+- A new **major** version is announced, not applied: `node AgentKit/scripts/agentkit-update.mjs --allow-major`.
+- It never commits. When the submodule moved it prints the command: `git add AgentKit .claude .githooks CLAUDE.md .gitignore && git commit -m "Bump AgentKit to X.Y.Z"`.
+- `AGENTKIT_NO_AUTO_UPDATE=1` turns the hooks off on one machine.
+
+By hand: `node AgentKit/scripts/agentkit-update.mjs` (latest release) or `node AgentKit/scripts/sync-claude.mjs` (sync only). `sync-claude.mjs --check` exits 1 when a repo is out of step (usable in CI).
 
 ## How Claude Code picks this up
 

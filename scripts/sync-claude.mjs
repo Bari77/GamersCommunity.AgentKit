@@ -12,10 +12,13 @@
 //   .claude/settings.json              AgentKit hook entries merged in; other settings kept
 //   CLAUDE.md                          created if missing; always imports @AGENTS.md (+ @AGENTS.override.md)
 //   .gitignore                         ignores .claude/settings.local.json and CLAUDE.local.md
+//   .githooks/post-{merge,rewrite,checkout}  run agentkit-update.mjs after a pull; git config core.hooksPath
+//                                      is set to .githooks in this clone when it is unset
 // and migrates the old Cursor setup: AgentKit .mdc copies are removed, repo-local .mdc rules
 // become .claude/rules/<name>.md (globs -> paths).
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, rmdirSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, rmdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,12 +31,13 @@ const LEGACY_CURSOR = ["agent-operating-rules.mdc", "engineering-standards.mdc",
 
 const changes = [];
 const read = (f) => (existsSync(f) ? readFileSync(f, "utf8").replace(/\r\n/g, "\n") : null);
-function write(f, content) {
+function write(f, content, mode) {
     if (read(f) === content) return;
     changes.push(`write ${rel(f)}`);
     if (check) return;
     mkdirSync(dirname(f), { recursive: true });
     writeFileSync(f, content);
+    if (mode) chmodSync(f, mode);
 }
 function remove(f) {
     if (!existsSync(f)) return;
@@ -49,13 +53,26 @@ if (repo === agentKit) {
 }
 
 // 1. Rules and hooks: mirror AgentKit exactly.
-function mirror(src, dst, ext, skip = () => false) {
+function mirror(src, dst, ext, skip = () => false, mode) {
     const wanted = files(src, ext).filter((n) => !skip(n));
     for (const n of files(dst, ext)) if (!wanted.includes(n)) remove(join(dst, n));
-    for (const n of wanted) write(join(dst, n), read(join(src, n)));
+    for (const n of wanted) write(join(dst, n), read(join(src, n)), mode);
 }
 mirror(join(agentKit, "claude", "rules"), join(repo, ".claude", "rules", "agentkit"), ".md");
 mirror(join(agentKit, "claude", "hooks"), join(repo, ".claude", "hooks", "agentkit"), ".mjs", (n) => n.endsWith(".test.mjs"));
+
+// Git hooks: AgentKit owns the whole .githooks folder (core.hooksPath points at it).
+mirror(join(agentKit, "githooks"), join(repo, ".githooks"), "", () => false, 0o755);
+if (!check) {
+    const hooksPath = spawnSync("git", ["config", "--local", "core.hooksPath"], { cwd: repo, encoding: "utf8" });
+    const current = (hooksPath.stdout ?? "").trim();
+    if (!current) {
+        spawnSync("git", ["config", "--local", "core.hooksPath", ".githooks"], { cwd: repo });
+        console.log("git config core.hooksPath .githooks");
+    } else if (current !== ".githooks") {
+        console.warn(`core.hooksPath is "${current}": AgentKit's .githooks will not run. Set it to .githooks to enable automatic updates.`);
+    }
+}
 
 // 2. Settings: replace AgentKit hook groups, keep everything else.
 const settingsPath = join(repo, ".claude", "settings.json");

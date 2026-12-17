@@ -62,6 +62,8 @@ test("synced AgentKit files are protected", () => {
     assert.equal(write("/r/.claude/rules/agentkit/x.md", ""), "deny");
     assert.equal(bash("echo '{}' > .claude/settings.local.json"), "deny");
     assert.equal(bash("cat .claude/settings.json"), "pass");
+    assert.equal(write("/r/.githooks/post-merge", ""), "deny");
+    assert.equal(bash("rm .githooks/post-merge"), "deny");
     assert.equal(write("/r/.claude/rules/loading-skeletons.md", "x"), "pass");
 });
 

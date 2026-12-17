@@ -1,0 +1,50 @@
+name: Release
+
+# Releases when VERSION changes on main: tags vX.Y.Z and publishes the GitHub release
+# with that version's CHANGELOG.md section. Bumping VERSION and pushing is enough.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - VERSION
+      - .github/workflows/release.yml
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Extract release notes
+        if: steps.ver.outputs.release == 'true'
+        run: node scripts/changelog.mjs notes "${{ steps.ver.outputs.version }}" > notes.md
+
+      - name: Tag and publish
+        if: steps.ver.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" \
+            --target "$GITHUB_SHA" \
+            --title "AgentKit ${{ steps.ver.outputs.version }}" \
+            --notes-file notes.md

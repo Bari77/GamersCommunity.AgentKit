@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  hooks:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -14,5 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Guard hook tests
-        run: node --test claude/hooks/guard.test.mjs
+      - name: VERSION has a CHANGELOG entry
+        run: node scripts/changelog.mjs notes "$(tr -d '[:space:]' < VERSION)" > /dev/null
+      - name: Hook and script tests
+        run: node --test claude/hooks/guard.test.mjs scripts/agentkit-update.test.mjs
