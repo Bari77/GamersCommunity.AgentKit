@@ -14,7 +14,8 @@ English. Claude Code loads these rules from `.claude/rules/agentkit/` (synced fr
 - **Migrations** → Database project `Add-Migration.ps1` only; **no** seed rows in migrations.
 - **Seeds** → class-based under `Seed/`; framework in **Core**.
 - **Front** → Nebular; English `$localize` / `i18n`; **published** `@bari77/*` only (lockstep versions); no `postinstall` package hacks; workspace grids on player/guild/team sheets.
-- **SemVer (DevKit / Core)** → patch = fix only; minor = additive rétrocompatible; major = breaking. Lockstep tag follows the most severe change. See ENGINEERING_STANDARDS §5.3.
+- **SemVer (DevKit / Core)** → patch = fix only; minor = additive, backward compatible; major = breaking. Lockstep tag follows the most severe change. See ENGINEERING_STANDARDS §5.3.
+- **Loading states** → structure stays, server data renders as `gc-skeleton`. See `claude/rules/agentkit-loading-skeletons.md`.
 - **Cross-game UX** → same player job = same interaction model across LoL / WoW / Template (search the sibling before inventing; Nebular/`@bari77/*` already used on that surface wins; port twin UX in the same change set). See `claude/rules/agentkit-cross-game-ux.md`.
 - **Shared code** → Core (generic .NET) or DevKit (generic Angular). Game pillars → also update **Games.Template**.
 - **Federation** → `provideGameRemoteKernel` on remote `app.config` **and** exported route `providers`; no `providedIn: "root"` for kernel-dependent services.
@@ -22,4 +23,4 @@ English. Claude Code loads these rules from `.claude/rules/agentkit/` (synced fr
 
 ## Chat language
 
-Replies to the developer may be in **French** when that is the workspace convention. This module and all `AGENTS*` / standards stay in **English**.
+Reply to each developer in the language they write in (the team is English- and French-speaking). Everything committed stays in **English**: code, comments, docs, `AGENTS*` files, rules, commit messages and user-facing product strings (i18n source).

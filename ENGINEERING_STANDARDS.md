@@ -34,7 +34,7 @@ These apply to every AI session and every contributor:
 4. Prefer **small, reviewable changes** that match existing patterns over greenfield rewrites.
 5. **No big-bang rewrites.** Incremental extraction only; preserve product behaviour unless a ticket says otherwise.
 
-User-facing chat with the developer may be in French; **all engineering docs and `AGENTS.md` stay in English.** User-facing product strings default to **English** (i18n).
+Agents reply to each developer in the language they write in (English or French). **Everything committed is in English**: code, comments, engineering docs, `AGENTS*` files, AI rules and commit messages. User-facing product strings default to **English** (i18n).
 
 ---
 

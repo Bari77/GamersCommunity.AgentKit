@@ -16,4 +16,4 @@
 
 ## Language
 
-All AgentKit documents and override files are written in **English**.
+All AgentKit documents, AI rules and override files, and every repo-local `.claude/rules/*.md`, are written in **English** so every developer on the team can read them.

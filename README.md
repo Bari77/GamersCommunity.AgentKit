@@ -52,7 +52,8 @@ By hand: `node AgentKit/scripts/agentkit-update.mjs` (latest release) or `node A
 | `CLAUDE.md` | every session | imports `@AGENTS.md` and `@AGENTS.override.md` (Claude Code stops reading `AGENTS.md` on its own once a `CLAUDE.md` exists, hence the import) |
 | `.claude/rules/agentkit/agentkit-operating-rules.md`, `agentkit-engineering-standards.md` | every session | shared rules |
 | `.claude/rules/agentkit/agentkit-cross-game-ux.md` | when Claude reads/edits a front file (`paths`) | cross-game UX |
-| `.claude/rules/<name>.md` | as its `paths` say | repo-only rules (e.g. `loading-skeletons.md`) |
+| `.claude/rules/agentkit/agentkit-loading-skeletons.md` | when Claude reads/edits a `*.Front/src` file (`paths`) | loading states |
+| `.claude/rules/<name>.md` | as its `paths` say | repo-only rules, in English |
 | `.claude/settings.json` → `guard.mjs` | before every Bash / PowerShell / Write / Edit call | **enforcement** (below) |
 | `.claude/settings.json` → `session-start.mjs` | session start | checks out an empty `AgentKit/` submodule |
 

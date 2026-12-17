@@ -8,6 +8,16 @@ All notable changes to AgentKit. Versions follow SemVer:
 
 To release: bump `VERSION`, add its section below, push to `main`. The release workflow tags `vX.Y.Z` and publishes the GitHub release from this section.
 
+## [1.2.0] - 2026-12-17
+
+### Added
+
+- `agentkit-loading-skeletons.md`: the loading-state rule (structure stays, server data renders as `gc-skeleton`) moves from four near-identical, French, repo-local copies in Platform, Games.Template, LoL and WoW into AgentKit, in English, for every `*.Front`. World of Warcraft now also gets rule 5 (no navigation blocker over a page that has skeletons). Product repos delete their local `.claude/rules/loading-skeletons.md`.
+
+### Changed
+
+- Language: agents reply to each developer in the language they write in (English or French); everything committed, AI rules included, stays in English. Was "replies may be in French".
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
